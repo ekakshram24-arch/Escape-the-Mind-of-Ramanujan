@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Escape the Mind of Ramanujan</title>
+
+<style>
+body {
+    font-family: Arial;
+    background-color: #0d0d0d;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+.container { display: none; }
+.active { display: block; }
+
+button {
+    padding: 10px 15px;
+    margin: 8px;
+    background: gold;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+input { padding: 8px; margin-top: 10px; }
+
+.hint, .answer {
+    display: none;
+    color: lightgreen;
+    margin-top: 15px;
+}
+
+.score {
+    position: fixed;
+    top: 10px;
+    right: 20px;
+    color: gold;
+    font-weight: bold;
+}
+
+#popup {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+    display: none;
+    box-shadow: 0 0 20px gold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Escape the Mind of Ramanujan</h1>
+<div class="score">Score: <span id="score">0</span></div>
+
+<div id="popup">
+    <p id="popupText"></p>
+    <button onclick="closePopup()">OK</button>
+</div>
+
+<!-- INTRO -->
+<div id="level0" class="container active">
+<p>
+You have entered the mind of Srinivasa Ramanujan — a mathematical genius.<br><br>
+To escape, you must think like him… see patterns, not problems.
+</p>
+<button onclick="nextLevel(1)">Start</button>
+</div>
+
+<!-- LEVEL 1 -->
+<div id="level1" class="container">
+<h2>The Curious Child</h2>
+
+<p>
+Born in 1887 in Tamil Nadu, Ramanujan showed extraordinary love for numbers.
+He saw patterns where others saw confusion.
+</p>
+
+<p><b>Puzzle:</b> 2, 4, 8, 16, ?</p>
+
+<input id="ans1"><br>
+
+<button onclick="checkAnswer(1, '32')">Submit</button>
+<button onclick="showHint('hint1')">Hint</button>
+<button onclick="showAnswer('ansText1', 1, '32')">Show Answer</button>
+
+<p id="hint1" class="hint">Each number is doubled.</p>
+
+<p id="ansText1" class="answer">
+Answer: 32 <br><br>
+<b>Working:</b><br>
+2 × 2 = 4<br>
+4 × 2 = 8<br>
+8 × 2 = 16<br>
+16 × 2 = 32
+</p>
+</div>
+
+<!-- LEVEL 2 -->
+<div id="level2" class="container">
+<h2>The Struggle</h2>
+
+<p>
+Ramanujan struggled financially and failed in other subjects,
+but his passion for mathematics never faded.
+</p>
+
+<p><b>Puzzle:</b> Number divisible by 9 and 11 between 90–110?</p>
+
+<input id="ans2"><br>
+
+<button onclick="checkAnswer(2, '99')">Submit</button>
+<button onclick="showHint('hint2')">Hint</button>
+<button onclick="showAnswer('ansText2', 2, '99')">Show Answer</button>
+
+<p id="hint2" class="hint">LCM of 9 and 11.</p>
+
+<p id="ansText2" class="answer">
+Answer: 99 <br><br>
+<b>Working:</b><br>
+LCM of 9 and 11 = 99<br>
+So number divisible by both = 99
+</p>
+</div>
+
+<!-- LEVEL 3 -->
+<div id="level3" class="container">
+<h2>The Letter to Hardy</h2>
+
+<p>
+In 1913, Ramanujan wrote to G.H. Hardy. His work amazed the world.
+</p>
+
+<p><b>Puzzle:</b> Why is 1729 special?</p>
+
+<input id="ans3"><br>
+
+<button onclick="checkAnswer(3, '1729')">Submit</button>
+<button onclick="showHint('hint3')">Hint</button>
+<button onclick="showAnswer('ansText3', 3, '1729')">Show Answer</button>
+
+<p id="hint3" class="hint">It is related to cubes.</p>
+
+<p id="ansText3" class="answer">
+Answer: 1729 <br><br>
+<b>Working:</b><br>
+1729 = 1³ + 12³ = 9³ + 10³<br>
+Smallest number expressible as sum of two cubes in two ways.
+</p>
+</div>
+
+<!-- LEVEL 4 -->
+<div id="level4" class="container">
+<h2>The Genius Mind</h2>
+
+<p>
+Ramanujan developed fast calculation techniques similar to Vedic Maths.
+</p>
+
+<p><b>Puzzle:</b> 98 × 97 = ?</p>
+
+<input id="ans4"><br>
+
+<button onclick="checkAnswer(4, '9506')">Submit</button>
+<button onclick="showHint('hint4')">Hint</button>
+<button onclick="showAnswer('ansText4', 4, '9506')">Show Answer</button>
+
+<p id="hint4" class="hint">(100-2)(100-3)</p>
+
+<p id="ansText4" class="answer">
+Answer: 9506 <br><br>
+<b>Vedic Method:</b><br>
+(100 - 2)(100 - 3)<br>
+98 - 3 = 95<br>
+2 × 3 = 6<br>
+Final Answer = 9506
+</p>
+</div>
+
+<!-- FINAL -->
+<div id="level5" class="container">
+<h2>The Infinite Mind</h2>
+
+<p>
+Ramanujan believed equations were divine.<br><br>
+"Numbers leave clues in their endings..."
+</p>
+
+<p style="color:lightblue;">
+Take the last digits of your answers.
+</p>
+
+<input id="final"><br>
+<button onclick="checkFinal()">Submit</button>
+</div>
+
+<script>
+let score = 0;
+let failedLevels = {};
+
+function updateScore(points){
+    score += points;
+    document.getElementById("score").innerText = score;
+}
+
+function nextLevel(level) {
+    document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+    document.getElementById('level' + level).classList.add('active');
+}
+
+function showPopup(msg){
+    document.getElementById("popupText").innerText = msg;
+    document.getElementById("popup").style.display = "block";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display = "none";
+}
+
+function checkAnswer(level, correct) {
+
+    if(failedLevels[level]){
+        showPopup("⚠ You revealed the answer. Level marked as FAILED.");
+        document.getElementById('ansText' + level).style.display = "block";
+        setTimeout(() => nextLevel(level + 1), 1500);
+        return;
+    }
+
+    let user = document.getElementById('ans' + level).value.toLowerCase().trim();
+
+    if(level == 3){
+        if(user.includes("cube") || user.includes("1729")){
+            updateScore(10);
+            document.getElementById('ansText3').style.display = "block";
+            showPopup("✅ Correct! See working below 👇");
+            setTimeout(() => nextLevel(level + 1), 2000);
+        } else {
+            showPopup("❌ Try again!");
+        }
+        return;
+    }
+
+    if(user == correct){
+        updateScore(10);
+        document.getElementById('ansText' + level).style.display = "block";
+        showPopup("✅ Correct! See working below 👇");
+        setTimeout(() => nextLevel(level + 1), 2000);
+    } else {
+        showPopup("❌ Try again!");
+    }
+}
+
+function showHint(id){
+    document.getElementById(id).style.display = "block";
+    updateScore(-2);
+}
+
+function showAnswer(id, level, correctAnswer){
+    document.getElementById(id).style.display = "block";
+    document.getElementById('ans' + level).value = correctAnswer;
+    failedLevels[level] = true;
+    updateScore(-5);
+    showPopup("⚠ Answer revealed. This level will be marked as FAILED.");
+}
+
+function checkFinal() {
+    let code = document.getElementById('final').value.trim();
+
+    if(code === '2996'){
+        showPopup("🎉 You Escaped the Mind of Ramanujan!\nFinal Score: " + score);
+    } else {
+        showPopup("🔍 Check the last digits again.");
+    }
+}
+</script>
+
+</body>
+</html>
